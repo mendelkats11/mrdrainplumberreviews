@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AreaLinkRow } from "@/lib/area-links";
+import QrDownloads, { type QrTarget } from "@/components/QrDownloads";
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
@@ -119,12 +120,14 @@ export default function AdminLinks({
   rows,
   left = {},
   claims,
+  qrTargets = [],
 }: {
   rows: AreaLinkRow[];
   // Approved reviews still available per page (renovation pages only).
   left?: Record<string, number>;
   // How many copied reviews are on record, and whether the two record files agree.
   claims?: { claimed: number; stores: Array<{ label: string; count: number | null }> };
+  qrTargets?: QrTarget[];
 }) {
   const router = useRouter();
 
@@ -191,6 +194,7 @@ export default function AdminLinks({
           </div>
         ))}
       </section>
+      <QrDownloads targets={qrTargets} />
       <h2 className="mt-8 text-lg font-semibold text-text">Edit links</h2>
       {groups.map((group) => (
         <div key={group.business} className="mt-4">

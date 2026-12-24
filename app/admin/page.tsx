@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import AdminLinks from "@/components/AdminLinks";
 import AdminLogin from "@/components/AdminLogin";
+import type { QrTarget } from "@/components/QrDownloads";
 import { SESSION_COOKIE, adminEnabled, verifySessionToken } from "@/lib/admin-auth";
 import { getAllAreaLinks } from "@/lib/area-links";
 import { claimStatus, hasCuratedPool, remainingFor } from "@/lib/curated-reviews";
@@ -15,6 +16,28 @@ export const metadata: Metadata = {
   title: "Admin | Mr. Drain Plumber",
   robots: { index: false, follow: false },
 };
+
+// Where the printed codes point. Fixed, so a code downloaded from a test copy
+// of the site still opens the live one.
+const SITE = "https://review.mrdrainplumber.site";
+
+const BRAND_NAMES = { renomake: "RenoMake", remodela: "Remodela", forge: "FORGE" } as const;
+
+// One QR code per page. Renovation pages use their random address, which is
+// what their printed codes use.
+function qrTargets(): QrTarget[] {
+  return reviewAreas.map((a) => {
+    const brand = a.brand && a.brand !== "exterior" ? BRAND_NAMES[a.brand] : null;
+    return {
+      slug: a.slug,
+      business: a.business,
+      shortName: a.city ?? a.name,
+      title: brand ?? (a.brand === "exterior" ? a.name : a.business),
+      subtitle: a.city ?? (a.brand === "exterior" ? "Leave a review" : a.name),
+      url: `${SITE}/${a.secretSlug ?? a.slug}`,
+    };
+  });
+}
 
 export default async function AdminPage() {
   const enabled = adminEnabled();
@@ -37,7 +60,7 @@ export default async function AdminPage() {
           variable (at least 10 characters) and redeploy.
         </p>
       ) : loggedIn ? (
-        <AdminLinks rows={rows} left={left} claims={claims} />
+        <AdminLinks rows={rows} left={left} claims={claims} qrTargets={qrTargets()} />
       ) : (
         <AdminLogin />
       )}
